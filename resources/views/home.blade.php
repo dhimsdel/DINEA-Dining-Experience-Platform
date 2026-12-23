@@ -19,17 +19,15 @@
             ->all();
 
         $heroLocale = app()->getLocale();
-        $heroTitleLine1 = trim((string) ($heroConfig['title_line_1'] ?? 'Good Food')) ?: 'Good Food';
-        $heroTitleLine2 = trim((string) ($heroConfig['title_line_2'] ?? 'Great Moments'));
+        $heroTitleLine1 = trim((string) ($heroConfig['title_line_1'] ?? ''));
+        $heroTitleLine2 = trim((string) ($heroConfig['title_line_2'] ?? ''));
         $heroSubtitleRaw = $heroLocale === 'en'
             ? (string) ($heroConfig['subtitle_en'] ?? '')
             : (string) ($heroConfig['subtitle_id'] ?? '');
         $heroSubtitleLines = trim($heroSubtitleRaw) !== ''
             ? array_values(array_filter(preg_split('/\r\n|\r|\n/', $heroSubtitleRaw) ?: [], fn ($line) => trim($line) !== ''))
-            : [__('ui.hero_text_1'), __('ui.hero_text_2')];
-        $heroCtaText = $heroLocale === 'en'
-            ? (trim((string) ($heroConfig['cta_en'] ?? '')) ?: __('ui.reserve_now'))
-            : (trim((string) ($heroConfig['cta_id'] ?? '')) ?: __('ui.reserve_now'));
+            : [];
+        $heroHasText = $heroTitleLine1 !== '' || $heroTitleLine2 !== '' || count($heroSubtitleLines) > 0;
         $heroIntervalMs = max(2, min(30, (int) ($heroConfig['interval_seconds'] ?? 5))) * 1000;
 
         $outletCards = $outlets->map(function ($outlet): array {
@@ -427,21 +425,22 @@
             @endforeach
         </div>
 
-        <div class="absolute inset-0 z-[1] bg-black/30"></div>
+        @if ($heroHasText)
+            <div class="absolute inset-0 z-[1] bg-black/30"></div>
 
-        <div class="relative z-[2] max-w-[900px] [text-shadow:0_2px_12px_rgba(0,0,0,.3)]">
-            <h1 class="mb-3 text-[2.4rem] leading-[1.1] font-bold sm:text-5xl md:mb-4 md:text-6xl lg:text-[5.2rem]">
-                {{ $heroTitleLine1 }}@if ($heroTitleLine2 !== '')<br>{{ $heroTitleLine2 }}@endif
-            </h1>
-            <p class="mb-6 text-sm leading-snug sm:text-base md:mb-9 md:text-xl lg:text-[1.4rem]">
-                @foreach ($heroSubtitleLines as $sLine){{ $sLine }}@if (! $loop->last)<br class="max-md:hidden"> @endif @endforeach
-            </p>
-            <button type="button" id="btn-reservasi" data-target="#pilih-restoran"
-                    class="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-semibold text-neutral-900 shadow-md transition [text-shadow:none] hover:-translate-y-0.5 hover:shadow-xl md:gap-3 md:px-9 md:py-4 md:text-lg">
-                {{ $heroCtaText }}
-                <svg class="size-4 transition-transform group-hover:translate-y-[3px] md:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-            </button>
-        </div>
+            <div class="relative z-[2] max-w-[900px] [text-shadow:0_2px_12px_rgba(0,0,0,.3)]">
+                @if ($heroTitleLine1 !== '' || $heroTitleLine2 !== '')
+                    <h1 class="mb-3 text-[2.4rem] leading-[1.1] font-bold sm:text-5xl md:mb-4 md:text-6xl lg:text-[5.2rem]">
+                        {{ $heroTitleLine1 }}@if ($heroTitleLine1 !== '' && $heroTitleLine2 !== '')<br>@endif{{ $heroTitleLine2 }}
+                    </h1>
+                @endif
+                @if (count($heroSubtitleLines) > 0)
+                    <p class="text-sm leading-snug sm:text-base md:text-xl lg:text-[1.4rem]">
+                        @foreach ($heroSubtitleLines as $sLine){{ $sLine }}@if (! $loop->last)<br class="max-md:hidden"> @endif @endforeach
+                    </p>
+                @endif
+            </div>
+        @endif
 
         @if (count($heroSlideItems) > 1)
             <div class="hero-dots absolute inset-x-0 bottom-4 z-[3] flex justify-center gap-2.5 md:bottom-5" aria-label="{{ __('ui.choose_image') }}"></div>

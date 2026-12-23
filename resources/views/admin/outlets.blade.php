@@ -147,7 +147,7 @@
                 <label class="block text-xs font-semibold text-[#596579]">Zona Ruangan
                     <select name="smoking_type" class="{{ $inputCls }}">
                         <option value="" @selected(old('smoking_type') === null || old('smoking_type') === '')>Belum ditandai</option>
-                        <option value="free_smoking" @selected(old('smoking_type') === 'free_smoking')>Free Smoking (Hijau)</option>
+                        <option value="free_smoking" @selected(old('smoking_type') === 'free_smoking')>No Smoking (Hijau)</option>
                         <option value="smoking" @selected(old('smoking_type') === 'smoking')>Smoking Area (Merah)</option>
                     </select>
                 </label>
@@ -193,7 +193,7 @@
                                     <input name="name" maxlength="50" required value="{{ $area->name }}" class="{{ $inputCls }} !py-1.5 text-xs">
                                     <select name="smoking_type" class="{{ $inputCls }} !py-1.5 text-xs">
                                         <option value="" @selected(empty($area->smoking_type))>Belum ditandai</option>
-                                        <option value="free_smoking" @selected($area->smoking_type === 'free_smoking')>Free Smoking (Hijau)</option>
+                                        <option value="free_smoking" @selected($area->smoking_type === 'free_smoking')>No Smoking (Hijau)</option>
                                         <option value="smoking" @selected($area->smoking_type === 'smoking')>Smoking Area (Merah)</option>
                                     </select>
                                     <input name="description" maxlength="255" value="{{ $area->description }}" placeholder="Deskripsi opsional" class="{{ $inputCls }} !py-1.5 text-xs">

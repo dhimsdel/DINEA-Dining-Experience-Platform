@@ -9,7 +9,7 @@
             <path d="M5.6 5.6l12.8 12.8"/>
             <path d="M7 13h7m3 0h1"/>
         </svg>
-        Free Smoking
+        No Smoking
     </button>
     <button type="submit" name="smoking_type" value="smoking"
             class="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition {{ $area->isSmokingArea() ? 'border-red-600 bg-red-600 text-white shadow-2xs' : 'border-red-200 bg-white text-red-700 hover:bg-red-50' }}">

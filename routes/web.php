@@ -69,6 +69,33 @@ Route::get('/media/outlet-content/{outletContent}', function (OutletContent $out
     ]);
 })->whereNumber('outletContent')->name('outlet-content.image');
 
+Route::get('/media/floor-plan/{area}', function (\App\Models\Area $area) {
+    $path = ltrim((string) $area->floor_plan_path, '/');
+    abort_unless($path !== '' && Storage::disk('public')->exists($path), 404);
+
+    return response()->file(Storage::disk('public')->path($path), [
+        'Cache-Control' => 'no-cache, must-revalidate',
+    ]);
+})->whereNumber('area')->name('area.floor-plan');
+
+Route::get('/media/event-floor-plan/{outletContent}', function (OutletContent $outletContent) {
+    $path = ltrim((string) $outletContent->custom_floor_plan_path, '/');
+    abort_unless($path !== '' && Storage::disk('public')->exists($path), 404);
+
+    return response()->file(Storage::disk('public')->path($path), [
+        'Cache-Control' => 'no-cache, must-revalidate',
+    ]);
+})->whereNumber('outletContent')->name('event.floor-plan');
+
+Route::get('/media/avatar/{user}', function (\App\Models\User $user) {
+    $path = ltrim((string) $user->avatar_path, '/');
+    abort_unless($path !== '' && Storage::disk('public')->exists($path), 404);
+
+    return response()->file(Storage::disk('public')->path($path), [
+        'Cache-Control' => 'no-cache, must-revalidate',
+    ]);
+})->whereNumber('user')->name('user.avatar');
+
 // Halaman pelanggan: pilih meja (nama route sama, dipakai tombol di beranda)
 Route::get('/reservasi/{outlet}', [TableSelectionController::class, 'show'])->name('reservasi.outlet');
 Route::get('/reservasi/{outlet}/meja-tersedia', [TableSelectionController::class, 'availableTables'])->name('reservasi.availability');

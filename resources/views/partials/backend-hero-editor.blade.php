@@ -11,7 +11,7 @@
     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div class="min-w-0">
             <h2 class="text-base font-bold text-[#14123f]">Hero Beranda Pelanggan</h2>
-            <p class="mt-0.5 text-xs text-slate-500">Ubah judul, subjudul, tombol CTA, dan slide foto atau video yang tampil di banner utama halaman pelanggan.</p>
+            <p class="mt-0.5 text-xs text-slate-500">Ubah judul, subjudul (opsional), dan slide foto atau video yang tampil di banner utama halaman pelanggan.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 tabular-nums">{{ $activeSlideCount }}/{{ count($heroSlidesList) }} slide aktif</span>
@@ -44,14 +44,11 @@
                 <div class="absolute inset-0 bg-black/40"></div>
                 <div class="relative z-10 max-w-md [text-shadow:0_1px_8px_rgba(0,0,0,.4)]">
                     <p id="{{ $uid }}-preview-title" class="text-xl leading-tight font-bold tracking-tight sm:text-2xl">
-                        {{ $heroConfig['title_line_1'] ?? 'Good Food' }}@if(($heroConfig['title_line_2'] ?? '') !== '')<br>{{ $heroConfig['title_line_2'] }}@endif
+                        {{ $heroConfig['title_line_1'] ?? '' }}@if(($heroConfig['title_line_1'] ?? '') !== '' && ($heroConfig['title_line_2'] ?? '') !== '')<br>@endif{{ $heroConfig['title_line_2'] ?? '' }}
                     </p>
                     <p id="{{ $uid }}-preview-sub" class="mt-1.5 line-clamp-2 text-[11px] leading-snug text-white/90">
                         {{ str_replace(["\r\n", "\r", "\n"], ' ', (string) ($heroConfig['subtitle_id'] ?? '')) }}
                     </p>
-                    <span id="{{ $uid }}-preview-cta" class="mt-3 inline-flex items-center gap-1 rounded-full bg-white px-4 py-1 text-[11px] font-semibold text-slate-900 shadow-xs [text-shadow:none]">
-                        {{ $heroConfig['cta_id'] ?? 'Reservasi Sekarang' }} ↓
-                    </span>
                 </div>
             </div>
 
@@ -61,10 +58,10 @@
                 @method('PUT')
                 <div class="grid gap-3 sm:grid-cols-2">
                     <label class="block text-xs font-semibold text-slate-600">
-                        Judul baris 1 *
-                        <input id="{{ $uid }}-t1" name="title_line_1" maxlength="80" required
-                               value="{{ old('title_line_1', $heroConfig['title_line_1'] ?? 'Good Food') }}"
-                               placeholder="Good Food"
+                        Judul baris 1 (opsional)
+                        <input id="{{ $uid }}-t1" name="title_line_1" maxlength="80"
+                               value="{{ old('title_line_1', $heroConfig['title_line_1'] ?? '') }}"
+                               placeholder="Kosongkan agar tampilan bersih"
                                class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-800 focus:border-[#1f1d5c] focus:bg-white focus:outline-none">
                     </label>
                     <label class="block text-xs font-semibold text-slate-600">
@@ -78,8 +75,9 @@
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <label class="block text-xs font-semibold text-slate-600">
-                        Subjudul (Bahasa Indonesia) *
-                        <textarea id="{{ $uid }}-sub-id" name="subtitle_id" rows="2" maxlength="350" required
+                        Subjudul (Bahasa Indonesia, opsional)
+                        <textarea id="{{ $uid }}-sub-id" name="subtitle_id" rows="2" maxlength="350"
+                                  placeholder="Kosongkan jika tidak ingin menampilkan subjudul"
                                   class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-800 focus:border-[#1f1d5c] focus:bg-white focus:outline-none">{{ old('subtitle_id', $heroConfig['subtitle_id'] ?? '') }}</textarea>
                     </label>
                     <label class="block text-xs font-semibold text-slate-600">
@@ -90,28 +88,13 @@
                     </label>
                 </div>
 
-                <div class="grid gap-3 sm:grid-cols-3">
-                    <label class="block text-xs font-semibold text-slate-600">
-                        Tombol CTA (ID) *
-                        <input id="{{ $uid }}-cta-id" name="cta_id" maxlength="50" required
-                               value="{{ old('cta_id', $heroConfig['cta_id'] ?? 'Reservasi Sekarang') }}"
-                               class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-800 focus:border-[#1f1d5c] focus:bg-white focus:outline-none">
-                    </label>
-                    <label class="block text-xs font-semibold text-slate-600">
-                        Tombol CTA (EN)
-                        <input name="cta_en" maxlength="50"
-                               value="{{ old('cta_en', $heroConfig['cta_en'] ?? 'Reserve Now') }}"
-                               class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-800 focus:border-[#1f1d5c] focus:bg-white focus:outline-none">
-                    </label>
-                    <label class="block text-xs font-semibold text-slate-600">
+                <div class="flex flex-wrap items-end justify-between gap-3 pt-1">
+                    <label class="block w-44 text-xs font-semibold text-slate-600">
                         Interval slide (detik) *
                         <input name="interval_seconds" type="number" min="2" max="30" required
                                value="{{ old('interval_seconds', $heroConfig['interval_seconds'] ?? 5) }}"
                                class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-800 tabular-nums focus:border-[#1f1d5c] focus:bg-white focus:outline-none">
                     </label>
-                </div>
-
-                <div class="flex items-center justify-end pt-1">
                     <button type="submit"
                             class="inline-flex items-center rounded-lg bg-[#1f1d5c] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#14123f]">
                         Simpan Teks Hero

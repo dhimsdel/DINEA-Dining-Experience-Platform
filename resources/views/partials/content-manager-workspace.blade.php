@@ -398,8 +398,8 @@
         <section class="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="content-modal-title">
             <header class="flex items-start justify-between gap-3 border-b border-slate-100 bg-[#14123f] px-6 py-4 text-white">
                 <div>
-                    <h2 id="content-modal-title" class="text-lg font-bold">{{ $editing ? 'Edit Promosi / Acara' : 'Buat Promosi atau Acara Baru' }}</h2>
-                    <p class="mt-0.5 text-xs text-indigo-200">Ikuti 3 bagian singkat di bawah; opsi akan menyesuaikan jenis yang Anda pilih.</p>
+                    <h2 id="content-modal-title" class="text-lg font-bold !text-white" style="color:#ffffff;">{{ $editing ? 'Edit Promosi / Acara' : 'Buat Promosi atau Acara Baru' }}</h2>
+                    <p class="mt-0.5 text-xs text-indigo-100">Ikuti 3 bagian singkat di bawah; opsi akan menyesuaikan jenis yang Anda pilih.</p>
                 </div>
                 <a href="{{ route($indexRoute, $filtersForSelection) }}" aria-label="Tutup"
                    class="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15 text-sm font-semibold text-white transition hover:bg-white/25">✕</a>

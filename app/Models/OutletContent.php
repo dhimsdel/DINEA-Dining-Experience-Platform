@@ -162,7 +162,10 @@ class OutletContent extends Model
     public function getCustomFloorPlanUrlAttribute(): ?string
     {
         return $this->custom_floor_plan_path
-            ? asset('storage/' . ltrim($this->custom_floor_plan_path, '/'))
+            ? route('event.floor-plan', [
+                'outletContent' => $this->outlet_contents_id,
+                'v' => substr(md5((string) $this->custom_floor_plan_path), 0, 8),
+            ])
             : null;
     }
 

@@ -41,7 +41,7 @@ class Area extends Model
     public function smokingLabel(): ?string
     {
         return match ($this->smoking_type) {
-            self::SMOKING_FREE => 'Free Smoking',
+            self::SMOKING_FREE => 'No Smoking',
             self::SMOKING_AREA => 'Smoking Area',
             default => null,
         };
@@ -73,7 +73,10 @@ class Area extends Model
     public function getFloorPlanUrlAttribute(): ?string
     {
         return $this->floor_plan_path
-            ? asset('storage/' . ltrim($this->floor_plan_path, '/'))
+            ? route('area.floor-plan', [
+                'area' => $this->areas_id,
+                'v' => substr(md5((string) $this->floor_plan_path), 0, 8),
+            ])
             : null;
     }
 }

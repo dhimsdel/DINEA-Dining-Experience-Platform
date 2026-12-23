@@ -362,7 +362,7 @@ class ReservationSettings
         $ctaEn = trim((string) ($data['cta_en'] ?? ''));
 
         $this->setMany([
-            'hero_title_line_1' => trim((string) ($data['title_line_1'] ?? '')) ?: 'Good Food',
+            'hero_title_line_1' => trim((string) ($data['title_line_1'] ?? '')),
             'hero_title_line_2' => trim((string) ($data['title_line_2'] ?? '')),
             'hero_subtitle_id' => $subtitleId,
             'hero_subtitle_en' => $subtitleEn !== '' ? $subtitleEn : $subtitleId,

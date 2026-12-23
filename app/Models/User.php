@@ -102,6 +102,11 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->avatar_path ? asset('storage/' . ltrim($this->avatar_path, '/')) : null;
+        return $this->avatar_path
+            ? route('user.avatar', [
+                'user' => $this->users_id,
+                'v' => substr(md5((string) $this->avatar_path), 0, 8),
+            ])
+            : null;
     }
 }

@@ -10,7 +10,7 @@
             <path d="M5.6 5.6l12.8 12.8"/>
             <path d="M7 13h7m3 0h1"/>
         </svg>
-        <span>Free Smoking</span>
+        <span>No Smoking</span>
     </span>
 @elseif ($smokingType === \App\Models\Area::SMOKING_AREA)
     <span class="inline-flex items-center gap-1 rounded-full bg-red-50 font-semibold text-red-700 ring-1 ring-red-200 {{ $compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]' }}">

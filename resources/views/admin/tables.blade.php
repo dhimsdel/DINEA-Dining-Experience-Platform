@@ -49,7 +49,7 @@
                     <a href="{{ route('admin.tables.index', ['outlet' => $outlet->outlets_id, 'area' => $a->areas_id]) }}"
                        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $isCurrentArea ? 'bg-white text-[#1f1d5c] shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
                         @if ($a->isFreeSmoking())
-                            <span class="size-2 rounded-full bg-emerald-500" title="Free Smoking"></span>
+                            <span class="size-2 rounded-full bg-emerald-500" title="No Smoking"></span>
                         @elseif ($a->isSmokingArea())
                             <span class="size-2 rounded-full bg-red-500" title="Smoking Area"></span>
                         @endif
@@ -244,25 +244,35 @@
                 </div>
 
                 <div class="mt-2.5 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    @if ($activeFloorPlanUrl)
-                        <div class="shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-1">
-                            <img src="{{ $activeFloorPlanUrl }}" alt="Denah {{ $activeContextLabel }}" class="h-20 w-32 rounded object-cover">
-                        </div>
-                    @endif
+                    <div id="admin-floorplan-preview-wrap" class="shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-1 {{ $activeFloorPlanUrl ? '' : 'hidden' }}">
+                        <img id="admin-floorplan-preview" src="{{ $activeFloorPlanUrl ?? '' }}" alt="Denah {{ $activeContextLabel }}"
+                             title="Klik untuk memperbesar denah"
+                             onclick="var m=document.getElementById('admin-floorplan-modal');if(!m)return;var mi=m.querySelector('img');if(mi&&this.src)mi.src=this.src;m.classList.remove('hidden');m.classList.add('flex');"
+                             class="h-20 w-32 cursor-zoom-in rounded object-cover transition hover:opacity-90">
+                    </div>
                     <div class="min-w-0 flex-1">
                         @if (! $activeFloorPlanUrl)
-                            <p class="mb-2 text-xs text-slate-400">Belum ada gambar denah untuk {{ $activeContextLabel }}.</p>
+                            <p id="admin-floorplan-empty" class="mb-2 text-xs text-slate-400">Belum ada gambar denah untuk {{ $activeContextLabel }}.</p>
                         @endif
-                        <form method="POST" action="{{ $floorPlanStoreUrl }}" enctype="multipart/form-data"
+                        <p id="admin-floorplan-preview-note" class="mb-1.5 hidden text-[11px] font-semibold text-emerald-700">Pratinjau denah baru (klik "{{ $activeFloorPlanPath ? 'Ganti denah' : 'Unggah denah' }}" untuk menyimpan).</p>
+                        <form id="admin-floorplan-form" method="POST" action="{{ $floorPlanStoreUrl }}" enctype="multipart/form-data"
                               class="flex flex-col gap-2">
                             @csrf
-                            <input type="file" name="floor_plan" accept="image/png,image/jpeg,image/webp" required
+                            <input id="admin-floorplan-input" type="file" name="floor_plan" accept="image/png,image/jpeg,image/webp" required
+                                   onchange="const f=this.files&&this.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{document.getElementById('admin-floorplan-preview').src=e.target.result;document.getElementById('admin-floorplan-preview-wrap').classList.remove('hidden');document.getElementById('admin-floorplan-preview-note').classList.remove('hidden');document.getElementById('admin-floorplan-cancel-btn').classList.remove('hidden');document.getElementById('admin-floorplan-empty')?.classList.add('hidden');};r.readAsDataURL(f);"
                                    class="w-full min-w-0 text-xs file:mr-2.5 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold hover:file:bg-slate-200">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-[11px] text-slate-500">Panduan letak nomor meja/kursi untuk pelanggan (mis. A12).</p>
-                                <button type="submit" class="admin-button admin-primary shrink-0" style="min-height:32px;padding:6px 12px;font-size:12px;">
-                                    {{ $activeFloorPlanPath ? 'Ganti denah' : 'Unggah denah' }}
-                                </button>
+                                <div class="flex shrink-0 items-center gap-1.5">
+                                    <button type="button" id="admin-floorplan-cancel-btn"
+                                            onclick="const inp=document.getElementById('admin-floorplan-input');inp.value='';const prev=document.getElementById('admin-floorplan-preview');const orig=@js($activeFloorPlanUrl ?? '');if(orig){prev.src=orig;}else{prev.src='';document.getElementById('admin-floorplan-preview-wrap').classList.add('hidden');document.getElementById('admin-floorplan-empty')?.classList.remove('hidden');}document.getElementById('admin-floorplan-preview-note').classList.add('hidden');this.classList.add('hidden');"
+                                            class="hidden rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                                        Batal
+                                    </button>
+                                    <button type="submit" class="admin-button admin-primary shrink-0" style="min-height:32px;padding:6px 12px;font-size:12px;">
+                                        {{ $activeFloorPlanPath ? 'Ganti denah' : 'Unggah denah' }}
+                                    </button>
+                                </div>
                             </div>
                         </form>
                     </div>

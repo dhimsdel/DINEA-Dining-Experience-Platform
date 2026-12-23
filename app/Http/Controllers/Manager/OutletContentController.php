@@ -388,9 +388,9 @@ class OutletContentController extends Controller
     public function updateHero(Request $request, ReservationSettings $settings): RedirectResponse
     {
         $data = $request->validate([
-            'title_line_1' => ['required', 'string', 'max:80'],
+            'title_line_1' => ['nullable', 'string', 'max:80'],
             'title_line_2' => ['nullable', 'string', 'max:80'],
-            'subtitle_id' => ['required', 'string', 'max:350'],
+            'subtitle_id' => ['nullable', 'string', 'max:350'],
             'subtitle_en' => ['nullable', 'string', 'max:350'],
             'cta_id' => ['required', 'string', 'max:50'],
             'cta_en' => ['nullable', 'string', 'max:50'],

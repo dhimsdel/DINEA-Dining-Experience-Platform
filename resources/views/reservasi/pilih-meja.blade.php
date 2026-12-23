@@ -264,7 +264,7 @@
                             <span>○ {{ __('ui.legend_available') }}</span>
                             <span>● {{ __('ui.legend_selected') }}</span>
                             <span>● {{ __('ui.legend_unavailable') }}</span>
-                            <span class="inline-flex items-center gap-1 font-medium text-emerald-700"><span class="size-2 rounded-full bg-emerald-500"></span> Free Smoking</span>
+                            <span class="inline-flex items-center gap-1 font-medium text-emerald-700"><span class="size-2 rounded-full bg-emerald-500"></span> No Smoking</span>
                             <span class="inline-flex items-center gap-1 font-medium text-red-700"><span class="size-2 rounded-full bg-red-500"></span> Smoking Area</span>
                         </div>
                     </div>
@@ -361,15 +361,23 @@
         </form>
 </div>
 
-{{-- Modal Denah Restoran untuk Pelanggan --}}
+{{-- Modal Denah Restoran untuk Pelanggan (dengan Zoom) --}}
 <div id="customer-floorplan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="customer-floorplan-title">
-    <div class="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+    <div class="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
             <h3 id="customer-floorplan-title" class="text-sm font-bold text-[#24215f]">Denah Restoran</h3>
-            <button type="button" id="customer-floorplan-close" class="grid size-8 place-items-center rounded-lg bg-slate-100 text-sm font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600" aria-label="Tutup denah">✕</button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="fp-zoom-out" class="grid size-8 place-items-center rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50" aria-label="Perkecil denah">−</button>
+                <span id="fp-zoom-label" class="min-w-[3.2rem] text-center text-xs font-semibold text-slate-600 tabular-nums">100%</span>
+                <button type="button" id="fp-zoom-in" class="grid size-8 place-items-center rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50" aria-label="Perbesar denah">+</button>
+                <button type="button" id="fp-zoom-reset" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Reset</button>
+                <button type="button" id="customer-floorplan-close" class="ml-1 grid size-8 place-items-center rounded-lg bg-slate-100 text-sm font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600" aria-label="Tutup denah">✕</button>
+            </div>
         </div>
-        <div class="overflow-auto bg-slate-100 p-4">
-            <img id="customer-floorplan-img" src="" alt="Denah Restoran" class="mx-auto max-h-[72vh] w-auto rounded-lg shadow-sm">
+        <div id="customer-floorplan-stage" class="flex-1 overflow-auto bg-slate-100 p-4 text-center">
+            <img id="customer-floorplan-img" src="" alt="Denah Restoran"
+                 class="inline-block max-w-none cursor-zoom-in rounded-lg shadow-sm transition-[width] duration-150 ease-out"
+                 style="width:100%;">
         </div>
     </div>
 </div>
@@ -1097,20 +1105,41 @@
     const fpModal = document.getElementById('customer-floorplan-modal');
     const fpImg = document.getElementById('customer-floorplan-img');
     const fpTitle = document.getElementById('customer-floorplan-title');
+    const fpStage = document.getElementById('customer-floorplan-stage');
+    const fpZoomLabel = document.getElementById('fp-zoom-label');
     if (fpModal) {
+        let fpZoom = 1;
+        const applyFpZoom = (next) => {
+            fpZoom = Math.min(3, Math.max(0.5, Math.round(next * 100) / 100));
+            fpImg.style.width = `${Math.round(fpZoom * 100)}%`;
+            fpImg.classList.toggle('cursor-zoom-in', fpZoom < 1.8);
+            fpImg.classList.toggle('cursor-zoom-out', fpZoom >= 1.8);
+            if (fpZoomLabel) fpZoomLabel.textContent = `${Math.round(fpZoom * 100)}%`;
+        };
         const closeFp = () => {
             fpModal.classList.add('hidden');
             fpModal.classList.remove('flex');
             fpImg.src = '';
+            applyFpZoom(1);
         };
         document.querySelectorAll('[data-open-floorplan]').forEach(btn => {
             btn.addEventListener('click', () => {
                 fpImg.src = btn.dataset.floorplanUrl;
                 fpTitle.textContent = btn.dataset.floorplanTitle || 'Denah Restoran';
+                applyFpZoom(1);
                 fpModal.classList.remove('hidden');
                 fpModal.classList.add('flex');
             });
         });
+        document.getElementById('fp-zoom-in')?.addEventListener('click', () => applyFpZoom(fpZoom + 0.25));
+        document.getElementById('fp-zoom-out')?.addEventListener('click', () => applyFpZoom(fpZoom - 0.25));
+        document.getElementById('fp-zoom-reset')?.addEventListener('click', () => applyFpZoom(1));
+        fpImg?.addEventListener('click', () => applyFpZoom(fpZoom >= 1.8 ? 1 : 2));
+        fpStage?.addEventListener('wheel', (e) => {
+            if (!fpModal.classList.contains('flex')) return;
+            e.preventDefault();
+            applyFpZoom(fpZoom + (e.deltaY < 0 ? 0.2 : -0.2));
+        }, { passive: false });
         document.getElementById('customer-floorplan-close')?.addEventListener('click', closeFp);
         fpModal.addEventListener('click', (e) => { if (e.target === fpModal) closeFp(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fpModal.classList.contains('flex')) closeFp(); });
